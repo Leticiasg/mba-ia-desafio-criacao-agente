@@ -43,7 +43,14 @@ _pool: AsyncConnectionPool | None = None
 async def abrir() -> AsyncConnectionPool:
     global _pool
     if _pool is None:
-        _pool = AsyncConnectionPool(DATABASE_URL, open=False, kwargs={"row_factory": dict_row})
+        # `check` testa a conexão antes de entregá-la: se o Postgres reiniciou,
+        # a conexão morta é trocada por uma nova em vez de virar erro 500.
+        _pool = AsyncConnectionPool(
+            DATABASE_URL,
+            open=False,
+            kwargs={"row_factory": dict_row},
+            check=AsyncConnectionPool.check_connection,
+        )
         await _pool.open(wait=True)
     return _pool
 
