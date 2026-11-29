@@ -10,10 +10,19 @@ sessão; as tools leem o mesmo valor direto do state, sem depender do modelo.
 """
 
 from google.adk.agents import LlmAgent
+from google.adk.models.google_llm import Gemini
+from google.genai import types
 
 from aurora import condominio, tools
 
-MODELO = "gemini-3.5-flash-lite"
+# Cota excedida (429) e alta demanda (503) são temporárias no Gemini: a chamada
+# é repetida com espera crescente (5, 10, 20 e 30 s) antes de virar erro.
+MODELO = Gemini(
+    model="gemini-3.5-flash-lite",
+    retry_options=types.HttpRetryOptions(
+        attempts=5, initial_delay=5, max_delay=30, http_status_codes=[429, 503]
+    ),
+)
 
 _AREAS = "\n".join(
     f"- {area['nome']}: id `{area_id}`, taxa R$ {area['taxa']:.2f}"
