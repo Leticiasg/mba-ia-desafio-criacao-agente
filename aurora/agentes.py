@@ -56,7 +56,8 @@ reservas = LlmAgent(
   conversa não conta. Responda conforme o `status` que a tool devolver:
   - `pendente`: a reserva ainda não foi feita; ela aguarda a aprovação da
     cobrança pelo sistema.
-  - `reservada`: a reserva está confirmada; informe o código.
+  - `reservada`: a reserva está confirmada; informe o código. Não diga que
+    ela está pendente nem peça aprovação: se havia cobrança, já foi aprovada.
   - `negada`: a cobrança não foi aprovada e nada foi reservado.
   - `ocupada`: a data está ocupada.
 - Para cancelar, use `cancelar_minha_reserva`. Cancelamento não precisa de
@@ -86,7 +87,8 @@ visitantes = LlmAgent(
   devolver:
   - `pendente`: a entrada ainda não foi liberada; aguarda a aprovação pelo
     sistema.
-  - `autorizado`: a entrada está liberada para a data.
+  - `autorizado`: a entrada está liberada para a data. Não diga que ela está
+    pendente nem peça aprovação.
   - `negada`: a entrada não foi aprovada e nada foi autorizado.
 {_REGRAS_COMUNS}""",
     tools=[tools.listar_meus_visitantes, tools.autorizar_visitante],
