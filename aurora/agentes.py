@@ -40,10 +40,16 @@ Datas sempre no formato AAAA-MM-DD. Responda em português, de forma curta.
 Se o pedido for de outro assunto, transfira para o agente adequado.
 """
 
+# Os especialistas recebem só a mensagem atual e as chamadas de tool do turno
+# (include_contents="none"), sem o histórico da conversa. Com o histórico, o
+# modelo voltava a pedidos antigos já atendidos por outro agente em vez de
+# atender a mensagem atual. A retomada de uma confirmação pendente continua
+# funcionando: o turno vai até a chamada de tool que a confirmação responde.
 reservas = LlmAgent(
     name="reservas",
     model=MODELO,
     description="Reservas de áreas comuns: consultar, reservar, ver a agenda e cancelar.",
+    include_contents="none",
     instruction=f"""Você cuida das reservas das áreas comuns do Residencial Aurora.
 
 Áreas:
@@ -77,6 +83,7 @@ visitantes = LlmAgent(
     name="visitantes",
     model=MODELO,
     description="Visitantes: listar os autorizados e autorizar a entrada de alguém no prédio.",
+    include_contents="none",
     instruction=f"""Você cuida da autorização de visitantes do Residencial Aurora.
 
 - Para ver os visitantes autorizados do morador, use `listar_meus_visitantes`.
@@ -98,6 +105,7 @@ regulamento = LlmAgent(
     name="regulamento",
     model=MODELO,
     description="Dúvidas sobre o regulamento interno do condomínio.",
+    include_contents="none",
     instruction=f"""Você responde dúvidas sobre o regulamento interno do Residencial Aurora.
 
 - Escolha o capítulo cujo assunto responde à dúvida e consulte só esse capítulo
