@@ -113,7 +113,7 @@ async def reservar_area(area: str, data: str, tool_context: ToolContext) -> dict
             )
             return {
                 "status": "pendente",
-                "mensagem": "A reserva gera cobrança e aguarda a aprovação do morador pelo sistema.",
+                "mensagem": "A reserva ainda não foi feita: gera cobrança e aguarda a aprovação do morador pelo sistema.",
             }
         if not confirmacao.confirmed:
             return {"status": "negada", "mensagem": "O morador não aprovou a cobrança. Nada foi reservado."}
@@ -122,7 +122,13 @@ async def reservar_area(area: str, data: str, tool_context: ToolContext) -> dict
     codigo = await repositorio.criar_reserva(apartamento, area, dia)
     if codigo is None:
         return _ocupada(area, data)
-    return {"status": "reservada", "codigo": codigo, "area": area, "data": data}
+    return {
+        "status": "reservada",
+        "mensagem": "Reserva confirmada e gravada.",
+        "codigo": codigo,
+        "area": area,
+        "data": data,
+    }
 
 
 def _ocupada(area: str, data: str) -> dict:
@@ -180,13 +186,13 @@ async def autorizar_visitante(nome: str, data: str, tool_context: ToolContext) -
         )
         return {
             "status": "pendente",
-            "mensagem": "A autorização libera acesso ao prédio e aguarda a aprovação do morador pelo sistema.",
+            "mensagem": "A entrada ainda não foi liberada: libera acesso ao prédio e aguarda a aprovação do morador pelo sistema.",
         }
     if not confirmacao.confirmed:
         return {"status": "negada", "mensagem": "O morador não aprovou a entrada. Nada foi autorizado."}
 
     await repositorio.autorizar_visitante(apartamento, nome, dia)
-    return {"status": "autorizado", "nome": nome, "data": data}
+    return {"status": "autorizado", "mensagem": "Entrada liberada e gravada.", "nome": nome, "data": data}
 
 
 def consultar_regulamento(capitulo: str) -> dict:

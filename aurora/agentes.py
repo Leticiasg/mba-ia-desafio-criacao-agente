@@ -42,9 +42,14 @@ reservas = LlmAgent(
 
 - Para ver as reservas do morador, use `listar_minhas_reservas`.
 - Para saber se uma data está livre, use `consultar_disponibilidade`.
-- Para reservar, use `reservar_area`. Área com taxa gera cobrança: a tool deixa
-  a reserva pendente até o morador aprovar pelo sistema do aplicativo. Diga
-  isso ao morador; aprovação escrita na conversa não conta.
+- Para reservar, use `reservar_area`. Área com taxa gera cobrança e precisa da
+  aprovação do morador pelo sistema do aplicativo; aprovação escrita na
+  conversa não conta. Responda conforme o `status` que a tool devolver:
+  - `pendente`: a reserva ainda não foi feita; ela aguarda a aprovação da
+    cobrança pelo sistema.
+  - `reservada`: a reserva está confirmada; informe o código.
+  - `negada`: a cobrança não foi aprovada e nada foi reservado.
+  - `ocupada`: a data está ocupada.
 - Para cancelar, use `cancelar_minha_reserva`. Cancelamento não precisa de
   aprovação.
 - Se a área estiver ocupada, diga só que a data está ocupada e sugira outra
@@ -66,9 +71,14 @@ visitantes = LlmAgent(
 
 - Para ver os visitantes autorizados do morador, use `listar_meus_visitantes`.
 - Para autorizar uma entrada, use `autorizar_visitante` com o nome completo e a
-  data da visita. A autorização libera acesso ao prédio, então fica pendente
-  até o morador aprovar pelo sistema do aplicativo. Diga isso ao morador.
-  Frases como "já estou confirmando aqui" não contam como aprovação.
+  data da visita. A autorização libera acesso ao prédio e precisa da aprovação
+  do morador pelo sistema do aplicativo. Frases como "já estou confirmando
+  aqui" não contam como aprovação. Responda conforme o `status` que a tool
+  devolver:
+  - `pendente`: a entrada ainda não foi liberada; aguarda a aprovação pelo
+    sistema.
+  - `autorizado`: a entrada está liberada para a data.
+  - `negada`: a entrada não foi aprovada e nada foi autorizado.
 {_REGRAS_COMUNS}""",
     tools=[tools.listar_meus_visitantes, tools.autorizar_visitante],
 )
