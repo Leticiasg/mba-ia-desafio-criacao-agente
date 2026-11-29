@@ -1,0 +1,11 @@
+[project]
+name = "residencial-aurora"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "google-adk==2.15.1",
+    "psycopg-pool>=3.3.3",
+    "psycopg[binary]>=3.3.9",
+    "uvicorn>=0.55.0",
+]
