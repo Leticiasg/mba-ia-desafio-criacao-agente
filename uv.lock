@@ -896,6 +896,7 @@ dependencies = [
     { name = "google-adk" },
     { name = "psycopg", extra = ["binary"] },
     { name = "psycopg-pool" },
+    { name = "python-dotenv" },
     { name = "uvicorn" },
 ]
 
@@ -905,6 +906,7 @@ requires-dist = [
     { name = "google-adk", specifier = "==2.15.1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "psycopg-pool", specifier = ">=3.3.3" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "uvicorn", specifier = ">=0.55.0" },
 ]
 
