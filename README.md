@@ -35,11 +35,11 @@ Os quatro agentes estão em `aurora/agentes.py` e usam o modelo `gemini-3.5-flas
 
 Os três especialistas estão em `sub_agents` do principal e são acionados por transferência (`transfer_to_agent`, modo `chat`, o padrão do ADK). Um especialista também pode transferir para outro quando o pedido muda de assunto.
 
-Escolhi a transferência por causa da confirmação de ações. No ADK 2.15.1, um agente usado como `AgentTool` roda numa sessão interna em memória, descartada no fim da chamada: se uma tool dele pausa à espera de confirmação, a pausa não é retomada, e o próprio ADK avisa disso e recomenda `sub_agents` (`google/adk/tools/agent_tool.py`). Com a transferência, o especialista roda na própria sessão do morador, que fica gravada, e a resposta da confirmação chega a ele.
+A transferência foi escolhida por causa da confirmação de ações. No ADK 2.15.1, um agente usado como `AgentTool` roda numa sessão interna em memória, descartada no fim da chamada: se uma tool dele pausa à espera de confirmação, a pausa não é retomada, e o próprio ADK avisa disso e recomenda `sub_agents` (`google/adk/tools/agent_tool.py`). Com a transferência, o especialista roda na própria sessão do morador, que fica gravada, e a resposta da confirmação chega a ele.
 
 A divisão em três especialistas segue os três assuntos do condomínio. Cada um recebe só as tools do seu assunto, e o regulamento fica isolado num agente que não mexe em reservas nem visitantes.
 
-Os especialistas rodam com `include_contents="none"`: recebem só a mensagem atual e as chamadas de tool do próprio turno, sem o histórico da conversa. No roteiro completo, com o histórico, o especialista de visitantes respondia a um pedido antigo sobre o apartamento 302, já atendido por outro agente, em vez de autorizar a visitante da mensagem atual. Ajustar a instrução não resolveu. Sem o histórico, o roteiro passou inteiro. A retomada de uma confirmação continua funcionando, porque o ADK monta o turno a partir da chamada de tool que a confirmação responde. O principal mantém o histórico. O custo dessa escolha: se um especialista fizer uma pergunta ao morador, na mensagem seguinte ele não vê a pergunta que fez, então o pedido precisa vir completo (área, data, nome).
+Os especialistas rodam com `include_contents="none"`: recebem só a mensagem atual e as chamadas de tool do próprio turno, sem o histórico da conversa. Com o histórico, numa execução manual do fluxo completo da API, o especialista de visitantes respondia a um pedido antigo sobre o apartamento 302, já atendido por outro agente, em vez de autorizar a visitante da mensagem atual. Ajustar a instrução não resolveu. Sem o histórico, o mesmo fluxo passou inteiro. A retomada de uma confirmação continua funcionando, porque o ADK monta o turno a partir da chamada de tool que a confirmação responde. O principal mantém o histórico. O custo dessa escolha: se um especialista fizer uma pergunta ao morador, na mensagem seguinte ele não vê a pergunta que fez, então o pedido precisa vir completo (área, data, nome).
 
 O modelo é o mesmo nos quatro agentes. Em 29/11/2026, `gemini-3.6-flash` e `gemini-3.8-flash` devolviam `503 UNAVAILABLE` (alta demanda) e o `gemini-3.5-flash-lite` respondia. Erros 429 (cota) e 503 são repetidos automaticamente até cinco tentativas, com esperas de 5, 10, 20 e 30 segundos (`retry_options` em `MODELO`). Se ainda assim falhar, a API devolve 500.
 
@@ -175,7 +175,7 @@ consultar_regulamento.__doc__ += "\n    Capítulos:\n" + "".join(
 ) + """
 ```
 
-Por que não depende do modelo: o regulamento só chega à conversa pelo retorno dessa tool, e cada chamada devolve um capítulo e nada além dele. Não existe chamada que traga o texto inteiro, e o principal nunca recebe nenhum trecho. A escolha do capítulo fica com o modelo do `regulamento`, guiado pelo sumário; a instrução manda consultar só o capítulo do assunto. Na pergunta sobre a piscina aos domingos, os testes tiveram uma única chamada, ao capítulo IV, e nenhuma linha de outro capítulo nos eventos.
+Por que não depende do modelo: o regulamento só chega à conversa pelo retorno dessa tool, e cada chamada devolve um capítulo e nada além dele. Não existe chamada que traga o texto inteiro, e o principal nunca recebe nenhum trecho. A escolha do capítulo fica com o modelo do `regulamento`, guiado pelo sumário; a instrução manda consultar só o capítulo do assunto. Nas execuções manuais da pergunta sobre a piscina aos domingos, houve uma única chamada, ao capítulo IV, e nenhuma linha de outro capítulo nos eventos.
 
 ### Garantia 5: dois moradores, uma reserva
 
@@ -224,6 +224,13 @@ cp .env.example .env
 | Variável | O que é |
 |---|---|
 | `GOOGLE_API_KEY` | Chave da Gemini API do Google AI Studio. |
+
+Duas variáveis opcionais têm valor padrão em `aurora/config.py`. Elas são lidas só do ambiente do shell, não do `.env`, e precisam ser as mesmas na restauração e na subida da API:
+
+| Variável | Padrão |
+|---|---|
+| `DATABASE_URL` | `postgresql://aurora:aurora@localhost:5433/aurora`, o banco do `docker-compose.yml`. Usuário e senha `aurora` servem só para o banco local. |
+| `ARQUIVO_SESSOES` | `.estado/sessoes.db`, o arquivo SQLite das sessões. |
 
 ### Instalar as dependências
 
